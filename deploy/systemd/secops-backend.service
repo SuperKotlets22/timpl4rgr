@@ -1,0 +1,31 @@
+[Unit]
+Description=SecOps Incident Management Backend API (Node.js / Express)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=secops
+Group=secops
+WorkingDirectory=/opt/secops/backend
+EnvironmentFile=/opt/secops/backend/.env
+Environment=NODE_ENV=production
+Environment=NODE_OPTIONS=--max-old-space-size=256
+ExecStart=/usr/bin/node /opt/secops/backend/src/server.js
+Restart=on-failure
+RestartSec=5
+
+# Resource & Security Hardening for 1 vCPU / 1 GB RAM VPS
+MemoryMax=300M
+CPUQuota=80%
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/secops/backend/logs
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=secops-backend
+
+[Install]
+WantedBy=multi-user.target
